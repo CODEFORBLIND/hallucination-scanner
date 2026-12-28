@@ -1,4 +1,5 @@
 import nltk
+import re
 from nltk.tokenize import sent_tokenize
 
 def _ensure_punkt_downloaded():
@@ -21,10 +22,14 @@ class TextProcessor:
     def split_into_sentences(text: str) -> list[str]:
         """
         Splits raw text into individual atomic sentence claims.
-        Strips whitespace and removes empty strings.
+        Handles newlines, strips markdown bullets, and removes empty strings.
         """
-        raw_sentences = sent_tokenize(text.strip())
-        return [s.strip() for s in raw_sentences if s.strip()]
+        sentences = []
+        for line in text.splitlines():
+            cleaned = re.sub(r"^\s*[-*•]\s+", "", line).strip()
+            if cleaned:
+                sentences.extend(s.strip() for s in sent_tokenize(cleaned) if s.strip())
+        return sentences
 
 
 if __name__ == "__main__":
